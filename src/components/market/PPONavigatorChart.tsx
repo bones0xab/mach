@@ -40,7 +40,7 @@ const CHART_OPTS = {
   timeScale: { borderColor: 'rgba(255,255,255,0.07)', timeVisible: true, secondsVisible: false },
 } as const;
 
-export function PPONavigatorChart({ ohlcData, color = '#8b5cf6', params }: Props) {
+export function PPONavigatorChart({ ohlcData, params }: Props) {
   // ── Refs for price chart ────────────────────────────────────────────────────
   const priceRef    = useRef<HTMLDivElement>(null);
   const priceChart  = useRef<IChartApi | null>(null);

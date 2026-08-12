@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, useCallback } from 'react';
+import { useEffect, useRef, useState, useCallback, type ReactNode } from 'react';
 import { fetchGVI } from '../../services/volatilityApi';
 import type { GVISnapshot, GVIRow } from '../../types/volatility';
 import { RefreshCw, TrendingUp, AlertTriangle, Flame, Wind, Loader2, AlertCircle, Radio } from 'lucide-react';
@@ -79,7 +79,7 @@ function TradingViewChart() {
 
 
 // ── Regime palette ────────────────────────────────────────────────────────────
-const REGIMES: Record<string, { label: string; color: string; bg: string; border: string; icon: JSX.Element }> = {
+const REGIMES: Record<string, { label: string; color: string; bg: string; border: string; icon: ReactNode }> = {
   Low: {
     label: 'Low — Calm Market',
     color: '#10b981',
@@ -259,100 +259,7 @@ function GVIChart({ series, currentGVI }: { series: GVIRow[]; currentGVI: number
   );
 }
 
-// ── Price sparkline ───────────────────────────────────────────────────────────
-function PriceSparkline({ series }: { series: GVIRow[] }) {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
 
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas || series.length === 0) return;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-
-    const dpr = window.devicePixelRatio || 1;
-    const W = canvas.offsetWidth;
-    const H = canvas.offsetHeight;
-    canvas.width  = W * dpr;
-    canvas.height = H * dpr;
-    ctx.scale(dpr, dpr);
-
-    const pad = { top: 8, right: 8, bottom: 24, left: 52 };
-    const chartW = W - pad.left - pad.right;
-    const chartH = H - pad.top - pad.bottom;
-
-    ctx.clearRect(0, 0, W, H);
-
-    const closes = series.map((r) => r.close);
-    const minC = Math.min(...closes);
-    const maxC = Math.max(...closes);
-    const range = maxC - minC || 1;
-
-    // Grid
-    [0, 0.5, 1].forEach((t) => {
-      const y = pad.top + chartH * (1 - t);
-      const val = minC + t * range;
-      ctx.beginPath();
-      ctx.strokeStyle = 'rgba(255,255,255,0.05)';
-      ctx.lineWidth = 1;
-      ctx.moveTo(pad.left, y);
-      ctx.lineTo(pad.left + chartW, y);
-      ctx.stroke();
-      ctx.fillStyle = 'rgba(136,146,164,0.7)';
-      ctx.font = '9px Inter, sans-serif';
-      ctx.textAlign = 'right';
-      ctx.fillText(`$${val.toFixed(0)}`, pad.left - 4, y + 3);
-    });
-
-    // X labels
-    const step = Math.floor(series.length / 5);
-    series.forEach((row, i) => {
-      if (i % step === 0) {
-        const x = pad.left + (i / (series.length - 1)) * chartW;
-        ctx.fillStyle = 'rgba(136,146,164,0.7)';
-        ctx.font = '9px Inter, sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText(row.date.slice(0, 7), x, H - 6);
-      }
-    });
-
-    // Gradient fill
-    const grad = ctx.createLinearGradient(0, pad.top, 0, pad.top + chartH);
-    grad.addColorStop(0, 'rgba(201,162,75,0.2)');
-    grad.addColorStop(1, 'rgba(201,162,75,0)');
-
-    ctx.beginPath();
-    series.forEach((row, i) => {
-      const x = pad.left + (i / (series.length - 1)) * chartW;
-      const y = pad.top + chartH * (1 - (row.close - minC) / range);
-      if (i === 0) ctx.moveTo(x, y);
-      else ctx.lineTo(x, y);
-    });
-    ctx.lineTo(pad.left + chartW, pad.top + chartH);
-    ctx.lineTo(pad.left, pad.top + chartH);
-    ctx.closePath();
-    ctx.fillStyle = grad;
-    ctx.fill();
-
-    ctx.beginPath();
-    series.forEach((row, i) => {
-      const x = pad.left + (i / (series.length - 1)) * chartW;
-      const y = pad.top + chartH * (1 - (row.close - minC) / range);
-      if (i === 0) ctx.moveTo(x, y);
-      else ctx.lineTo(x, y);
-    });
-    ctx.strokeStyle = '#C9A24B';
-    ctx.lineWidth = 1.5;
-    ctx.stroke();
-
-  }, [series]);
-
-  return (
-    <canvas
-      ref={canvasRef}
-      style={{ width: '100%', height: '100%', display: 'block' }}
-    />
-  );
-}
 
 // ── Gauge component ───────────────────────────────────────────────────────────
 function GVIGauge({ value, regime }: { value: number; regime: string }) {

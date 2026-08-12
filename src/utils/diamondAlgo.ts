@@ -46,15 +46,7 @@ export interface DiamondAlgoResult {
 // Primitive helpers
 // ─────────────────────────────────────────────────────────────────────────────
 
-/**
- * Simple Moving Average over the last `len` values in `src`.
- * Returns NaN when there are fewer than `len` values.
- */
-function sma(src: number[], len: number): number {
-  if (src.length < len) return NaN;
-  const slice = src.slice(src.length - len);
-  return slice.reduce((a, b) => a + b, 0) / len;
-}
+
 
 /**
  * Population standard deviation over the last `len` values in `src`.
